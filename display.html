@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>開票</title>
+<style>
+:root{--ink:#1d1b38;--sub:#605d7a;--line:#d8d3e2;--indigo:#2c2a72;--pink:#fbe5ea;--rose:#efb9c5;--stamp:#d01f2b;--gold:#ffcb52;--paper:#fff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--pink);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:2.6vw;flex:none;background:var(--indigo);color:#fff;padding:1.8vh 1.6vw}
+header div:first-child{flex:1;min-width:0}
+#org{font-size:2.1vh}
+h1{margin:0;font-size:4.4vh;line-height:1.2;font-weight:800}
+.stat{font-size:1.9vh;white-space:nowrap}
+.stat b{display:block;font-size:4.4vh;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+#phase.open{color:var(--gold)}
+#board{flex:1;min-height:0;margin:.6vh 1.6vw 1.4vh}
+.sec{display:flex;align-items:center;gap:1vw;height:var(--sh);font-size:calc(var(--sh)*.56);font-weight:800}
+.sec i{flex:1;height:2px;background:currentColor}
+.sec.lose{color:var(--stamp)}.sec.lose i{height:4px}
+.grid{display:grid;grid-auto-flow:column;grid-template-columns:repeat(var(--c),minmax(0,1fr));column-gap:.6vw}
+.r{height:var(--h);padding:calc(var(--h)*.045) 0}
+.r>div{height:100%;display:flex;align-items:center;gap:.5vw;padding:0 .8vw;background:#fff;border-radius:calc(var(--h)*.14);font-size:calc(var(--h)*.47)}
+.win .r>div{background:var(--indigo);color:#fff}
+.tie .r>div{background:var(--gold)}
+.rk{min-width:1.9em;font-variant-numeric:tabular-nums;font-size:.78em;opacity:.8}
+.nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.nm small{font-weight:400;opacity:.8;margin-right:.5em;font-size:.76em}
+.v{font-weight:800;font-size:1.24em;font-variant-numeric:tabular-nums}
+#off{flex:none;background:var(--stamp);color:#fff;text-align:center;font-size:2.2vh;padding:.8vh}
+@media(max-width:800px){body{overflow:auto;display:block}h1{font-size:24px}header{flex-wrap:wrap;gap:10px 24px;padding:16px}header div:first-child{flex:1 0 100%}#board{margin:0 12px 20px}.stat,#org{font-size:14px}.stat b{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div><div id="org"></div><h1 id="title">連線中…</h1></div><div class="stat">狀態<b id="phase">–</b></div><div class="stat">已投選票<b id="bal">–</b></div><div class="stat">應選名額<b id="seats">–</b></div></header>
+<div id="off" hidden></div>
+<main id="board"></main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},last='',data=null,key=new URLSearchParams(location.search).get('key')||'';
+function el(c,t){var e=document.createElement('div');e.className=c;if(t!=null)e.textContent=t;return e}
+function draw(){
+  if(!data)return;var d=data,b=$('board'),W=innerWidth,small=W<=800,total=d.rows.reduce(function(s,r){return s+r.votes},0);
+  $('org').textContent=[d.org,d.date].filter(Boolean).join('　');$('title').textContent=document.title=d.title;
+  $('phase').textContent={ready:'尚未開始',open:'投票中',closed:'投票截止'}[d.phase];$('phase').className=d.phase;
+  $('bal').textContent=d.ballots+' 張';$('seats').textContent=d.seats+' 人';
+  var g={win:[],tie:[],lose:[]};d.rows.forEach(function(r){g[r.status].push(r)});
+  var fin=d.phase==='closed',S=[];
+  if(d.hidden)S.push(['plain','投票進行中，票數於截止後揭曉',d.rows]);
+  else if(!total)S.push(['plain','候選人名單，尚無得票',d.rows]);
+  else{
+    if(g.win.length)S.push(['win',(fin?'當選':'目前領先')+'　'+g.win.length+' 人'+(g.tie.length?'':'（前 '+g.win.length+' 名）'),g.win]);
+    if(g.tie.length)S.push(['tie','同票待抽籤　'+g.tie.length+' 人同為 '+g.tie[0].votes+' 票，抽出 '+d.draw+' 席',g.tie]);
+    if(g.lose.length)S.push(['lose',(g.tie.length||g.win.length<d.seats)?'未進入應選名額':'第 '+d.seats+' 名與第 '+(d.seats+1)+' 名分界',g.lose]);
+  }
+  var cols=small?1:W<1200?3:4,H=b.clientHeight,n=0;
+  S.forEach(function(s){n+=Math.ceil(s[2].length/cols)});
+  /* 自動計算列高，讓全部候選人剛好放進一個畫面；區段標題高度為列高的 0.8 */
+  var h=small?44:Math.min(H/(n+S.length*.8),innerHeight*.075);
+  b.style.setProperty('--h',h+'px');b.style.setProperty('--sh',(small?36:h*.8)+'px');b.style.setProperty('--c',cols);
+  b.textContent='';
+  S.forEach(function(s){
+    var t=el('sec '+s[0]);t.appendChild(document.createTextNode(s[1]));t.appendChild(document.createElement('i'));b.appendChild(t);
+    var gr=el('grid '+s[0]);gr.style.gridTemplateRows='repeat('+Math.ceil(s[2].length/cols)+',auto)';
+    s[2].forEach(function(r){var o=el('r'),x=el(''),nm=el('nm'),sm=document.createElement('small');
+      if(!d.hidden&&total)x.appendChild(el('rk',r.rank));
+      sm.textContent=r.id;nm.appendChild(sm);nm.appendChild(document.createTextNode(r.name));x.appendChild(nm);
+      if(!d.hidden)x.appendChild(el('v',r.votes));o.appendChild(x);gr.appendChild(o)});
+    b.appendChild(gr)});
+}
+function off(m){var c=$('off').hidden!==!m;$('off').hidden=!m;$('off').textContent=m||'';if(c)draw()}
+function tick(){
+  fetch('/api/results?key='+encodeURIComponent(key)).then(function(r){return r.text().then(function(t){
+    if(r.status===401)return off('請由管理頁重新開啟開票畫面');if(!r.ok)throw 0;
+    off('');if(t!==last){last=t;data=JSON.parse(t);draw()}})}).catch(function(){off('連線中斷，正在重新連線。畫面為最後一次收到的票數')}).then(function(){setTimeout(tick,1500)});
+}
+addEventListener('resize',draw);tick();
+})();
+</script>
+</body></html>

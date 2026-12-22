@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>投票序號</title>
+<style>
+body{margin:0;padding:16px;font-family:"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif;color:#17272d}
+button{font:inherit;padding:10px 20px;margin-right:12px}
+#g{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;border-top:1px dashed #888;border-left:1px dashed #888}
+.s{border-right:1px dashed #888;border-bottom:1px dashed #888;padding:11px 8px;text-align:center;break-inside:avoid;font-size:12px;height:31mm}
+.s b{display:block;font:700 25px/1.5 Consolas,Menlo,monospace;letter-spacing:4px}
+@media print{.np{display:none}body{padding:0}@page{size:A4;margin:10mm}}
+</style></head><body>
+<div class="np"><button onclick="print()">列印</button><span id="m"></span></div><div id="g"></div>
+<script>
+fetch('/api/admin/codes').then(function(r){return r.json()}).then(function(j){
+ if(j.error){m.textContent=j.error;return}
+ m.textContent='未使用的序號共 '+j.codes.length+' 組。請剪下、打散後隨機發放，不要登記誰拿到哪一組。';
+ var g=document.getElementById('g');j.codes.forEach(function(c){var d=document.createElement('div');d.className='s';var b=document.createElement('b');b.textContent=c;d.appendChild(document.createTextNode(j.title+'　投票序號'));d.appendChild(b);d.appendChild(document.createTextNode('掃描現場 QR Code 後輸入。限用一次，請勿告訴他人'));g.appendChild(d)})});
+</script></body></html>

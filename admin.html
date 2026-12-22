@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>選舉管理</title>
+<style>
+:root{--ink:#1d1b38;--sub:#605d7a;--line:#d8d3e2;--indigo:#2c2a72;--pink:#fbe5ea;--rose:#efb9c5;--stamp:#d01f2b;--gold:#ffcb52;--paper:#fff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#app{display:grid;grid-template-columns:360px minmax(0,1fr);min-height:100vh}
+aside{background:var(--indigo);color:#fff;padding:32px 30px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:20px}
+aside p{margin:0}
+h1{word-break:keep-all;overflow-wrap:anywhere;font-size:27px;line-height:1.3;font-weight:800;margin:2px 0 0;text-wrap:balance}
+#ph{font-size:20px;font-weight:700;color:var(--gold)}
+.cnt{display:flex;align-items:baseline;gap:8px;line-height:1;margin-top:8px}.cnt b{font-size:68px;font-weight:800;font-variant-numeric:tabular-nums}
+.acts{display:grid;gap:10px}
+button,a.b{display:inline-block;border:0;background:var(--pink);color:var(--ink);border-radius:23px;padding:10px 22px;cursor:pointer;text-decoration:none;font-weight:600;line-height:1.6;text-align:center}
+button:hover,a.b:hover{filter:brightness(.96)}
+.p{background:var(--indigo);color:#fff}
+aside .p{background:var(--gold);color:var(--ink);font-size:19px;font-weight:800;padding:13px;border-radius:29px}
+aside button:not(.p),aside a.b{background:rgba(255,255,255,.14);color:#fff}
+.d{background:var(--stamp);color:#fff}
+.qr{background:#fff;color:var(--ink);border-radius:18px;padding:8px 16px 16px;text-align:center}
+#qr{width:100%;max-width:216px;display:block;margin:0 auto}
+.url{overflow-wrap:anywhere;font-size:15px;font-weight:600;margin:0 0 10px!important}
+main{padding:34px clamp(20px,5vw,72px) 80px;max-width:900px}
+.w{background:var(--gold);border-radius:18px;padding:20px 24px;margin:0 0 26px}
+.w h2{margin:0 0 4px;font-size:21px;font-weight:800}.w p{margin:0 0 12px}
+.w button{background:var(--ink);color:#fff}
+details{border-top:2px solid var(--ink)}details:last-of-type{border-bottom:2px solid var(--ink)}
+summary{display:flex;align-items:baseline;gap:14px;padding:17px 0;cursor:pointer;list-style:none;font-size:21px;font-weight:800}
+summary::-webkit-details-marker{display:none}
+summary span{margin-left:auto;font-size:16px;font-weight:400;color:var(--sub);text-align:right}
+summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px)}
+details[open]>summary::after{transform:rotate(-135deg)}
+.in{padding:0 0 28px}
+.h{color:var(--sub);margin:0 0 14px;max-width:44em}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+label{display:block;font-weight:600}
+input[type=text],input[type=number],input[type=password],input:not([type]){width:100%;height:46px;border:1px solid #8f8aa6;border-radius:10px;padding:0 13px;background:#fff;font-weight:400;margin-top:4px}
+input:disabled{background:#f1eff5;color:var(--sub)}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none;margin:3px 0 0;accent-color:var(--indigo)}
+.ck{display:flex;gap:11px;align-items:flex-start;font-weight:400}
+fieldset{border:0;padding:0;margin:22px 0}legend{font-weight:600;padding:0;margin-bottom:8px}
+.op{border:1px solid #8f8aa6;border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.op:has(input:checked){border:2px solid var(--indigo);padding:13px 15px;background:#f5f4fb}
+.op b{display:block}
+.btns{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#cands{columns:3;max-height:270px;overflow:auto;margin-top:18px}
+#log{max-height:200px;overflow:auto;margin:0;padding:0;list-style:none;font-size:15px}
+#note{position:fixed;right:28px;bottom:26px;background:var(--ink);color:#fff;border-radius:14px;padding:14px 22px;max-width:min(460px,90vw);z-index:9;font-weight:600}
+#login{min-height:100vh;display:grid;place-items:center;background:var(--indigo);color:#fff;padding:20px}
+#login form{width:100%;max-width:360px}#login h1{font-size:36px;margin-bottom:20px}#login input{color:var(--ink);height:52px}#login p{margin:10px 0 20px}
+#login button{background:var(--gold);width:100%;font-size:18px;padding:12px;border-radius:27px}
+@media(max-width:860px){#app{display:block}aside{position:static;height:auto}#cands{columns:2}.f{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="login" hidden><form id="lf"><h1>選舉管理</h1><label>管理密碼<input id="pw" type="password" autocomplete="current-password"></label><p>電腦版的密碼顯示在終端機（黑色視窗）；雲端版是您在主機設定的 ADMIN_PASSWORD。</p><button>登入</button></form></div>
+<div id="app" hidden>
+<aside>
+ <div><p id="org"></p><h1 id="ti"></h1></div>
+ <div><p id="ph"></p><div class="cnt"><b id="ba"></b>張選票</div></div>
+ <div class="acts"><button class="p" id="open">開始投票</button><button class="p" id="close">截止投票</button><a class="b" id="disp" target="_blank">開啟開票大螢幕</a><a class="b" id="csv" href="/api/admin/results.csv">匯出開票結果</a><a class="b" id="bcsv" href="/api/admin/ballots.csv">匯出選票明細</a><button id="reopen">重新開放投票</button></div>
+ <div class="qr"><img id="qr" alt="投票 QR Code"><p class="url" id="url"></p><a class="b" style="background:var(--pink);color:var(--ink)" href="/qr.png?dl=1">下載 QR Code</a></div>
+</aside>
+<main>
+<div class="w" id="lanw"><h2>手機目前可能連不進來</h2><p id="lant"></p><button data-tunnel>設定對外網址</button></div>
+<details id="s1"><summary>候選人名單<span id="cn"></span></summary><div class="in"><div id="cedit"><p class="h">上傳 CSV（編號,姓名,備註）或 JSON，會取代現有名單。Excel 存出的檔案可直接使用。</p><div class="btns"><input type="file" id="file" accept=".csv,.json,.txt" aria-label="選擇名單檔案"><button id="rl">重新讀取檔案</button></div></div><div id="cands"></div></div></details>
+<details id="s2"><summary>選舉資料與投票方式<span id="md"></span></summary><div class="in"><form id="cf">
+ <div class="f"><label>大標題（活動主題）<input name="title"></label><label>小標題（選舉名稱）<input name="org" placeholder="第十屆理事選舉"></label><label>選舉日期<input name="date" placeholder="115年12月26日"></label><label>固定網址<input name="publicUrl" placeholder="尚未設定"></label><label>每票最多投幾人<input name="votesPerBallot" type="number" min="1"></label><label>應選名額<input name="seats" type="number" min="1"></label></div>
+ <fieldset><legend>如何防止重複投票</legend>
+ <label class="ck op"><input type="radio" name="mode" value="code"><span><b>一人一組序號（正式選舉建議）</b>報到時每人抽一張序號，輸入後才能投票，用過即失效。</span></label>
+ <label class="ck op"><input type="radio" name="mode" value="device"><span><b>辨識手機</b>不需序號，掃碼就能投，一支手機一票。同型號手機可能被誤擋，需要備用序號放行。</span></label></fieldset>
+ <label class="ck" style="margin-bottom:22px"><input type="checkbox" name="hideUntilClose"><span>投票期間大螢幕只顯示張數，截止後才揭曉票數</span></label>
+ <div class="btns"><button class="p">儲存設定</button><span class="h" style="margin:0" id="lk">人數、名額與投票方式已鎖定，要更改請先清除選票。</span></div></form></div></details>
+<details id="s3"><summary>對外網址<span id="us"></span></summary><div class="in"><p class="h">有了對外網址，用 Wi-Fi 或 4G/5G 的手機都能投票，QR Code 也不會再改變。</p><ol style="padding-left:1.3em;margin:0 0 16px"><li>到 <a href="https://tailscale.com/download" target="_blank" rel="noreferrer">tailscale.com/download</a> 下載安裝，開啟後登入。</li><li>按下面的按鈕，第一次會請您開啟連結同意啟用。</li><li>同意後再按一次按鈕，QR Code 會自動更新。</li></ol><div class="btns"><button class="p" data-tunnel>設定對外網址</button></div><p id="tm" role="status" style="font-weight:600;margin:14px 0 0"></p></div></details>
+<details id="s4"><summary><span id="ct" style="all:unset"></span><span id="cd"></span></summary><div class="in"><p class="h" id="ch"></p><div class="btns"><label class="btns">新增<input id="cc" type="number" min="1" max="5000" value="100" style="width:110px;margin:0">組</label><button id="gen">產生序號</button><a class="b" href="/admin/codes" target="_blank">列印未使用的序號</a></div></div></details>
+<details><summary>操作紀錄<span></span></summary><div class="in"><ul id="log"></ul></div></details>
+<details><summary>清除選票，重新開始<span>演練後使用</span></summary><div class="in"><p class="h">所有選票會歸零，回到「尚未開始」。清除前會自動備份到 data 資料夾。</p><label class="ck" style="margin-bottom:14px"><input type="checkbox" id="dc"><span>同時作廢所有序號。不勾選的話，已印好的序號可以繼續使用。</span></label><div class="btns"><input id="rc" placeholder="輸入「清除」" aria-label="輸入清除以確認" style="width:180px;margin:0"><button class="d" id="reset">清除所有選票</button></div></div></details>
+</main></div>
+<div id="note" role="status" hidden></div>
+<script>
+(function(){
+/* 標題過長時，優先在「暨」之前換行 */
+function ttl(e,t){e.textContent='';t.split(/(?=暨)/).forEach(function(x,i){if(i)e.appendChild(document.createElement('wbr'));e.appendChild(document.createTextNode(x))})}
+var $=function(i){return document.getElementById(i)},I=null,first=true,qu='',nt;
+function note(m){$('note').textContent=m;$('note').hidden=false;clearTimeout(nt);nt=setTimeout(function(){$('note').hidden=true},4500)}
+function api(u,b){return fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{}).then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.error);e.s=r.status;throw e}return j})})}
+function act(u,b,ok){return api(u,b).then(function(){note(ok);first=true;return load()}).catch(function(e){note(e.message==='Failed to fetch'?'連線失敗，請確認程式仍在執行':e.message)})}
+function load(){return api('/api/admin/info').then(function(i){
+  I=i;$('login').hidden=true;$('app').hidden=false;var c=i.config,p=i.phase;
+  $('org').textContent=c.org;ttl($('ti'),c.title);$('ph').textContent={ready:'尚未開始',open:'投票中',closed:'已截止'}[p];
+  $('ba').textContent=i.ballots;$('cn').textContent=i.candidates.length+' 位';$('cd').textContent=i.codes?'已用 '+i.codesUsed+'，共 '+i.codes+' 組':'尚未產生';$('md').textContent=c.mode==='code'?'一人一組序號':'辨識手機';$('ct').textContent=c.mode==='code'?'投票序號':'備用序號';$('us').textContent=c.publicUrl?'已設定':'尚未設定';$('lk').hidden=p==='ready';
+  $('open').hidden=p!=='ready';$('close').hidden=p!=='open';$('reopen').hidden=$('csv').hidden=$('bcsv').hidden=p!=='closed';$('disp').href=i.displayPath;
+  $('s3').hidden=i.cloud;$('lanw').hidden=i.cloud||!!c.publicUrl||(i.reached&&i.ballots>0);$('lant').textContent=/\/\/172\.20\.10\./.test(i.voteUrl)?'這台電腦正在使用 iPhone 個人熱點。只有連到同一個熱點的裝置能開啟投票頁，用 4G/5G 或其他 Wi-Fi 的手機都會一片空白。':'只有和這台電腦連到同一個 Wi-Fi 的手機能開啟投票頁，用 4G/5G 的手機會一片空白。換網路時 QR Code 也會改變。';$('url').textContent=i.voteUrl;if(qu!==i.voteUrl){qu=i.voteUrl;$('qr').src='/qr.png?u='+encodeURIComponent(qu)}
+  $('ch').textContent=c.mode==='code'?'序號就是電子選票的「領票」。報到核對身分後，每人從打散的紙條中抽一張，掃 QR Code 後輸入，投完即失效。不要登記誰拿到哪一組，就能維持匿名。':'一般投票者不需要序號。只有當某人的手機被誤判為「已投票」時，由服務台核對確實沒投過，再給他一組序號放行。';
+  if(first){first=false;var f=$('cf').elements;['org','title','date','publicUrl','votesPerBallot','seats','mode'].forEach(function(k){f[k].value=c[k]});f.hideUntilClose.checked=c.hideUntilClose;
+   f.publicUrl.placeholder=i.cloud?'使用自己的網域時才需填寫':'尚未設定';[f.votesPerBallot,f.seats,f.mode[0],f.mode[1]].forEach(function(x){x.disabled=p!=='ready'});$('cedit').hidden=p!=='ready';
+   $('cands').textContent='';i.candidates.forEach(function(x){var d=document.createElement('div');d.textContent=x.id+'　'+x.name;$('cands').appendChild(d)});
+   $('log').textContent='';(i.log||[]).slice().reverse().forEach(function(x){var l=document.createElement('li');l.textContent=x.at+'　'+x.text;$('log').appendChild(l)})}
+ }).catch(function(e){if(e.s===401){$('app').hidden=true;$('login').hidden=false}else note('連線失敗，請確認程式仍在執行')})}
+$('lf').onsubmit=function(e){e.preventDefault();api('/api/admin/login',{password:$('pw').value.trim()}).then(function(){$('pw').value='';first=true;load()}).catch(function(e){note(e.message)})};
+$('open').onclick=function(){if(confirm('開始投票後，名單、可投人數與名額都會鎖定。確定開始？'))act('/api/admin/phase',{to:'open'},'投票已開始')};
+$('close').onclick=function(){if(confirm('確定截止投票？截止後手機端將無法送出選票。'))act('/api/admin/phase',{to:'closed'},'投票已截止')};
+$('reopen').onclick=function(){if(confirm('重新開放會記入操作紀錄。確定？'))act('/api/admin/phase',{to:'open'},'投票已重新開放')};
+$('gen').onclick=function(){act('/api/admin/codes',{count:+$('cc').value},'序號已產生')};
+$('rl').onclick=function(){act('/api/admin/candidates',{reload:true},'名單已重新讀取')};
+$('reset').onclick=function(){act('/api/admin/reset',{confirm:$('rc').value.trim(),dropCodes:$('dc').checked},'已清除，原資料已備份').then(function(){$('rc').value=''})};
+$('file').onchange=function(){var f=this.files[0],me=this;if(!f)return;var r=new FileReader();r.onload=function(){var t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(r.result)}catch(e){t=new TextDecoder('big5').decode(r.result)}act('/api/admin/candidates',{text:t},'名單已更新，請核對下方姓名').then(function(){me.value=''})};r.readAsArrayBuffer(f)};
+$('cf').onsubmit=function(e){e.preventDefault();var f=this.elements;act('/api/admin/config',{org:f.org.value,title:f.title.value,date:f.date.value,publicUrl:f.publicUrl.value,votesPerBallot:+f.votesPerBallot.value,seats:+f.seats.value,mode:f.mode.value,hideUntilClose:f.hideUntilClose.checked},'設定已儲存')};
+function tunnel(){$('s3').open=true;$('s3').scrollIntoView({block:'center'});var m=$('tm');m.textContent='設定中，約需 15 秒…';
+ api('/api/admin/tunnel',{}).then(function(j){m.textContent='';
+  if(j.step==='install')m.textContent='找不到 Tailscale。請先完成步驟 1 的安裝，再按一次。';
+  else if(j.step==='login')m.textContent='Tailscale 尚未登入。請開啟 Tailscale 並登入，再按一次。';
+  else if(j.step==='approve'){m.textContent='請開啟這個連結並同意啟用，再按一次：';var a=document.createElement('a');a.href=j.link;a.target='_blank';a.rel='noreferrer';a.textContent=j.link;m.appendChild(a)}
+  else{m.textContent='完成。新網址最久可能要 10 分鐘才能連上，請用關掉 Wi-Fi 的手機掃碼測試。';first=true;load()}
+ }).catch(function(e){m.textContent=e.message})}
+document.querySelectorAll('[data-tunnel]').forEach(function(b){b.onclick=tunnel});
+load();setInterval(function(){if(!$('app').hidden)load()},3000);
+})();
+</script>
+</body></html>

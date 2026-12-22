@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: board-vote
+    runtime: go
+    region: singapore
+    buildCommand: go build -o vote-server .
+    startCommand: ./vote-server
+    healthCheckPath: /healthz
+    autoDeploy: false
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: VOTE_CLOUD
+        value: "1"
+      - key: VOTE_DIR
+        value: /var/data
+      - key: TZ
+        value: Asia/Taipei
+    disk:
+      name: vote-data
+      mountPath: /var/data
+      sizeGB: 1

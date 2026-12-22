@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#fbe5ea">
+<title>投票</title>
+<style>
+:root{--ink:#1d1b38;--sub:#605d7a;--line:#d8d3e2;--indigo:#2c2a72;--pink:#fbe5ea;--rose:#efb9c5;--stamp:#d01f2b;--gold:#ffcb52;--paper:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--pink);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto}
+header{padding:26px 18px 18px}
+header p{margin:0}
+#org{font-size:16px}
+h1{word-break:keep-all;overflow-wrap:anywhere;margin:4px 0 10px;font-size:31px;line-height:1.25;font-weight:800;text-wrap:balance}
+#rule{color:var(--sub);font-size:16px}
+.tools{position:sticky;top:0;z-index:5;background:var(--pink);padding:8px 12px 10px;display:flex;gap:8px}
+.tools input,.code input{min-width:0;height:50px;border:0;border-radius:25px;background:var(--paper);padding:0 20px;font-size:17px;-webkit-appearance:none;appearance:none}
+.tools input{flex:1}
+.tools button{flex:none;height:50px;padding:0 8px;border:0;background:none;font-size:16px;font-weight:600;color:var(--indigo)}
+ul{list-style:none;margin:0;padding:0}
+#list{display:grid;grid-template-columns:1fr 1fr;margin:0 12px 136px;background:var(--paper);border:2px solid var(--ink);border-width:2px 1px 1px 2px}
+#list li{border:solid var(--ink);border-width:0 1px 1px 0;min-width:0}
+#list label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;min-height:88px;height:100%;padding:8px 10px 10px 12px;cursor:pointer;touch-action:manipulation;position:relative}
+#list input{position:absolute;opacity:0;width:1px;height:1px}
+#list .no{align-self:end}
+.no{color:var(--sub);font-size:15px;font-variant-numeric:tabular-nums}
+#list .nm{grid-column:1;grid-row:2;align-self:start}
+.nm{min-width:0;font-size:21px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+.nm small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+.mark{grid-column:2;grid-row:1/3;width:40px;height:40px;border-radius:50%;border:2px solid var(--rose);display:grid;place-items:center}
+.mark svg{width:21px;height:21px;opacity:0}
+#list input:checked~.mark{border:4px solid var(--stamp)}
+#list input:checked~.mark svg{opacity:1}
+@media(prefers-reduced-motion:no-preference){#list input:checked~.mark{animation:st .16s ease-out}@keyframes st{from{transform:scale(1.5) rotate(-14deg)}}}
+#list li.on{background:#fff3f4}
+#list input:focus-visible~.mark{outline:3px solid var(--indigo);outline-offset:2px}
+.empty{padding:32px 16px;text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--indigo);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar .wrap{display:flex;align-items:center;gap:12px}
+#count{flex:1;font-size:18px}
+#count b{font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+.go{border:0;border-radius:27px;background:var(--indigo);color:#fff;min-height:54px;padding:0 28px;font-size:18px;font-weight:700}
+.bar .go{background:#fff;color:var(--indigo)}
+.go:disabled{opacity:.45}
+.ghost{border:0;background:none;min-height:54px;padding:0 14px;font-size:18px;font-weight:600;color:var(--indigo)}
+.veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:rgba(29,27,56,.66);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:620px;max-height:92%;overflow:auto;background:var(--paper);border-radius:22px 22px 0 0;padding:26px 20px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 4px;font-size:25px;font-weight:800}
+.sheet p{margin:0 0 12px;color:var(--sub)}
+.sheet li{display:flex;align-items:baseline;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-size:21px;font-weight:700}
+.row{display:flex;gap:10px;margin-top:16px}
+.row .go{flex:1}
+.sheet .err{color:var(--stamp);font-weight:600;margin:12px 0 0}
+.code{margin:0 12px 12px;padding:16px 16px 18px;background:var(--gold);border-radius:14px}
+.code label{display:block;font-weight:800;font-size:20px}
+.code p{margin:2px 0 10px;font-size:16px}
+.code input{width:100%;font-size:22px;letter-spacing:4px;text-transform:uppercase}
+.code input::placeholder{letter-spacing:0;text-transform:none;font-size:18px}
+.full{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.full h2{word-break:keep-all;overflow-wrap:anywhere;font-size:32px;line-height:1.3;font-weight:800;margin:24px 0 8px;text-wrap:balance}
+.full p{margin:0 0 22px;max-width:20em}
+.big{width:148px;height:148px;border:12px solid var(--stamp);border-radius:50%;display:grid;place-items:center;transform:rotate(-8deg)}
+.big svg{width:78px;height:78px}
+#toast{position:fixed;z-index:30;left:16px;right:16px;bottom:104px;margin:0 auto;max-width:420px;padding:14px 18px;border-radius:14px;background:var(--gold);color:var(--ink);font-weight:600;text-align:center}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bu" viewBox="0 0 20 20"><path d="M8 1v18M8 8l7 4" fill="none" stroke="#d01f2b" stroke-width="3" stroke-linecap="round"/></symbol></svg>
+<div class="wrap" id="app">
+  <div class="full" id="msg"><h2 id="msgT">載入中…</h2><p id="msgP"></p><button class="go" id="msgB" hidden></button></div>
+  <main id="form" hidden>
+    <header><p id="org"></p><h1 id="title"></h1><p id="rule"></p></header>
+    <div class="code" id="codeBox" hidden><label for="code">投票序號</label><p id="codeHint"></p><input id="code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="9" placeholder="6 碼英數字"></div>
+    <div class="tools"><input id="q" type="search" placeholder="搜尋編號或姓名" aria-label="搜尋編號或姓名" autocomplete="off"><button id="sort">依姓名排</button></div>
+    <ul id="list"></ul>
+    <p class="empty" id="none" hidden>找不到符合的候選人</p>
+  </main>
+</div>
+<div class="bar" id="bar" hidden><div class="wrap"><div id="count" aria-live="polite">已選 <b id="n">0</b> / <span id="mx"></span> 人</div><button class="go" id="next" disabled>確認選票</button></div></div>
+<div class="veil" id="veil" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">確定投給以下候選人？</h2><p id="dp"></p><ul id="picked"></ul><p class="err" id="err" role="alert" hidden></p><div class="row"><button class="ghost" id="back">返回修改</button><button class="go" id="send">送出選票</button></div></div></div>
+<div id="toast" role="status" hidden></div>
+<script>
+(function(){
+/* 標題過長時，優先在「暨」之前換行 */
+function ttl(e,t){e.textContent='';t.split(/(?=暨)/).forEach(function(x,i){if(i)e.appendChild(document.createElement('wbr'));e.appendChild(document.createTextNode(x))})}
+var $=function(i){return document.getElementById(i)},S=null,picks=[],byName=false,rid=null,fp='',busy=false,K='ev_dev';
+
+/* ---- 裝置識別：LocalStorage + IndexedDB + Cookie（由伺服器設定） ---- */
+function lsGet(){try{return localStorage.getItem(K)}catch(e){return null}}
+function idb(mode,fn){return new Promise(function(ok){
+  var t=setTimeout(function(){ok(null)},1200),end=function(v){clearTimeout(t);ok(v)};
+  try{var r=indexedDB.open('evote',1);
+    r.onupgradeneeded=function(){r.result.createObjectStore('kv')};
+    r.onerror=function(){end(null)};
+    r.onsuccess=function(){try{var q=fn(r.result.transaction('kv',mode).objectStore('kv'));q.onsuccess=function(){end(q.result)};q.onerror=function(){end(null)}}catch(e){end(null)}};
+  }catch(e){end(null)}
+})}
+function tokens(){return idb('readonly',function(s){return s.get(K)}).then(function(b){return [lsGet(),b].filter(function(x){return typeof x==='string'&&x})})}
+function keep(t){try{localStorage.setItem(K,t)}catch(e){}return idb('readwrite',function(s){return s.put(t,K)})}
+
+/* 匿名裝置特徵：只取硬體與系統特性，不含任何個人資料；伺服器只存加鹽雜湊 */
+function fingerprint(){
+  var n=navigator,s=screen,a=[];
+  function add(f){try{a.push(String(f()))}catch(e){a.push('-')}}
+  add(function(){return Math.max(s.width,s.height)+'x'+Math.min(s.width,s.height)+'x'+s.colorDepth});
+  add(function(){return window.devicePixelRatio});
+  add(function(){return Intl.DateTimeFormat().resolvedOptions().timeZone});
+  add(function(){return n.language});
+  add(function(){return [n.platform,n.hardwareConcurrency,n.deviceMemory,n.maxTouchPoints]});
+  add(function(){var g=document.createElement('canvas').getContext('webgl'),x=g.getExtension('WEBGL_debug_renderer_info');
+    return [g.getParameter(x?x.UNMASKED_VENDOR_WEBGL:g.VENDOR),g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER),g.getParameter(g.MAX_TEXTURE_SIZE)]});
+  function draw(){var c=document.createElement('canvas');c.width=220;c.height=48;var x=c.getContext('2d');
+    x.textBaseline='top';x.font='17px Arial';x.fillStyle='#e60';x.fillRect(90,2,70,22);x.fillStyle='#069';x.fillText('投票 Vote 58/19 \ud83d\uddf3',3,14);
+    x.globalCompositeOperation='multiply';x.fillStyle='rgba(120,220,0,.6)';x.arc(60,24,20,0,7);x.fill();return c.toDataURL()}
+  /* 有些瀏覽器會加入隨機雜訊；兩次結果不同就不採用 */
+  add(function(){var d=draw();if(d!==draw())return 'noise';var h=5381;for(var i=0;i<d.length;i++)h=((h*33)^d.charCodeAt(i))>>>0;return h});
+  return a.join('|');
+}
+
+function post(u,b){
+  var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},15000);
+  return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),credentials:'same-origin',signal:c?c.signal:undefined})
+   .then(function(r){return r.json().then(function(j){clearTimeout(t);if(!r.ok){var e=new Error(j.error||'系統忙碌，請再試一次');e.code=j.code;throw e}return j})})
+   .catch(function(e){clearTimeout(t);if(!e.code&&!(e instanceof SyntaxError)&&(e.name==='TypeError'||e.name==='AbortError')){e=new Error('網路連線不穩，請再按一次；重按不會重複計票')}else if(e instanceof SyntaxError){e=new Error('系統忙碌，請再試一次')}throw e});
+}
+
+function show(t,p,btn,fn,stamp){
+  $('form').hidden=$('bar').hidden=$('veil').hidden=$('toast').hidden=true;$('msg').hidden=false;
+  var o=$('msg').querySelector('.big');if(o)o.remove();
+  if(stamp){var d=document.createElement('div');d.className='big';d.innerHTML='<svg><use href="#bu"/></svg>';$('msg').insertBefore(d,$('msgT'))}
+  ttl($('msgT'),t);$('msgP').textContent=p||'';$('msgB').hidden=!btn;if(btn){$('msgB').textContent=btn;$('msgB').onclick=fn}
+  window.scrollTo(0,0);
+}
+function done(){
+  if(S.mode==='code')show('投票完成','您的選票已匿名送出，可以關閉此頁。','換下一位投票',function(){load()},true);
+  else show('投票完成','您的選票已匿名送出，可以關閉此頁。',null,null,true);
+}
+
+var timer=null;
+function load(){
+  clearTimeout(timer);
+  return tokens().then(function(t){if(!fp)fp=fingerprint();return post('/api/session',{tokens:t,fp:fp})}).then(function(j){
+    S=j;document.title=j.title;picks=[];rid=null;
+    if(j.token)keep(j.token);
+    if(j.voted)return show('您已完成投票','每人限投一次，請勿重複提交。',null,null,true);
+    if(j.phase==='ready'){show(j.title,'投票尚未開始，開始後此頁會自動更新。');timer=setTimeout(load,4000+Math.random()*2000);return}
+    if(j.phase==='closed')return show('投票已截止','感謝您的參與，請留意現場開票結果。');
+    $('org').textContent=[j.org,j.date].filter(Boolean).join('　');ttl($('title'),j.title);
+    $('rule').textContent='無記名投票，應選 '+j.seats+' 人，每票最多選 '+j.max+' 人';
+    $('mx').textContent=j.max;$('q').value='';$('code').value='';
+    codeUI();render();count();$('msg').hidden=true;$('form').hidden=$('bar').hidden=false;window.scrollTo(0,0);
+  }).catch(function(e){show('無法載入',e.message.replace('；重按不會重複計票',''),'重新載入',load)});
+}
+function codeUI(){
+  $('codeBox').hidden=!S.needCode;
+  $('codeHint').textContent=S.mode==='code'?'請輸入報到時領取的序號，每組限用一次。':'已有相同特徵的裝置投過票（同型號手機可能發生）。若您尚未投票，請向服務台索取序號。';
+}
+function render(){
+  var q=$('q').value.trim().toLowerCase(),ul=$('list'),a=S.candidates.slice();
+  if(byName)a.sort(function(x,y){return x.name.localeCompare(y.name,'zh-Hant-TW-u-co-stroke')||0});
+  a=a.filter(function(c){return !q||(c.id+' '+c.name+' '+(c.note||'')).toLowerCase().indexOf(q)>=0});
+  ul.textContent='';
+  a.forEach(function(c){
+    var li=document.createElement('li'),l=document.createElement('label'),i=document.createElement('input'),no=document.createElement('span'),nm=document.createElement('span'),m=document.createElement('span');
+    i.type='checkbox';i.checked=picks.indexOf(c.id)>=0;li.className=i.checked?'on':'';
+    no.className='no';no.textContent=c.id;nm.className='nm';nm.textContent=c.name;
+    if(c.note){var s=document.createElement('small');s.textContent=c.note;nm.appendChild(s)}
+    m.className='mark';m.innerHTML='<svg aria-hidden="true"><use href="#bu"/></svg>';
+    i.onchange=function(){
+      if(i.checked){if(picks.length>=S.max){i.checked=false;toast('最多選 '+S.max+' 人，請先取消其他人選');return}picks.push(c.id)}
+      else picks=picks.filter(function(x){return x!==c.id});
+      li.className=i.checked?'on':'';rid=null;count();
+    };
+    l.appendChild(i);l.appendChild(no);l.appendChild(nm);l.appendChild(m);li.appendChild(l);ul.appendChild(li);
+  });
+  $('none').hidden=a.length>0;
+}
+function count(){$('n').textContent=picks.length;$('next').disabled=!picks.length}
+var tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(function(){$('toast').hidden=true},2600)}
+$('q').oninput=render;
+$('sort').onclick=function(){byName=!byName;this.textContent=byName?'依編號排':'依姓名排';render()};
+$('code').oninput=function(){rid=null};
+$('next').onclick=function(){
+  if(S.needCode&&!$('code').value.trim()){toast('請先輸入投票序號');$('code').scrollIntoView({block:'center'});$('code').focus();return}
+  var ul=$('picked');ul.textContent='';
+  S.candidates.forEach(function(c){if(picks.indexOf(c.id)<0)return;var li=document.createElement('li'),b=document.createElement('span');b.className='no';b.textContent=c.id;li.appendChild(b);li.appendChild(document.createTextNode(c.name));ul.appendChild(li)});
+  $('dp').textContent='共 '+picks.length+' 人'+(picks.length<S.max?'，還可再選 '+(S.max-picks.length)+' 人':'')+'。送出後無法修改。';
+  $('toast').hidden=true;$('err').hidden=true;$('veil').hidden=false;$('send').focus();
+};
+function close(){if(!busy)$('veil').hidden=true}
+$('back').onclick=close;$('veil').onclick=function(e){if(e.target===this)close()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+$('send').onclick=function(){
+  if(busy)return;busy=true;$('send').disabled=$('back').disabled=true;$('send').textContent='送出中…';
+  if(!rid){rid='';for(var i=0;i<4;i++)rid+=Math.random().toString(36).slice(2,9)}
+  tokens().then(function(t){if(S.token)t.push(S.token);return post('/api/vote',{tokens:t,fp:fp,code:$('code').value,picks:picks,rid:rid})}).then(done,function(e){
+    if(e.code==='voted')return show('您已完成投票',e.message,null,null,true);
+    if(e.code==='phase')return load();
+    if(e.code==='needcode'){S.needCode=true;codeUI()}
+    $('err').textContent=e.message;$('err').hidden=false;
+  }).then(function(){busy=false;$('send').disabled=$('back').disabled=false;$('send').textContent='送出選票'});
+};
+/* 從背景或上一頁快取回來時重新確認狀態，但不清掉尚未送出的選擇 */
+window.addEventListener('pageshow',function(e){if(e.persisted&&!picks.length)load()});
+load();
+})();
+</script>
+</body></html>
